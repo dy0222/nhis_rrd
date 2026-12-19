@@ -1,0 +1,118 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock input standing in for sas_re.op_cohort_final */
+5          libname sas_re ".";
+NOTE: Libref SAS_RE was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_627904896dd84320a4f20459fa2f30d9
+6          data sas_re.op_cohort_final;
+7            length PERSON_ID 8 KEY_SEQ $6 SEQ_NO 8 RECU_FR_DT 8 DSBJT_CD $2 MAIN_SICK $6 SUB_SICK $6 DIV_CD $6;
+8            format RECU_FR_DT yymmddn8.;
+9            input PERSON_ID KEY_SEQ $ SEQ_NO RECU_FR_DT :yymmdd8. DSBJT_CD $ MAIN_SICK $ SUB_SICK $ DIV_CD $;
+10           datalines;
+18         ;
+19
+
+NOTE: The data set SAS_RE.OP_COHORT_FINAL has 7 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+20         /* ID = 2,092 *//* OBS = 128,472 */
+21         proc sql;
+22         create table sas_re.case_id as
+23         select *
+24         from sas_re.op_cohort_final
+25         where substr(MAIN_SICK,1,4) in ('H330', 'H335') or substr(SUB_SICK,1,4) in ('H330', 'H335')
+26         and DIV_CD in ('S5130', 'S5121')
+27         order by PERSON_ID, RECU_FR_DT, SEQ_NO
+28         ; quit;
+NOTE: Table SAS_RE.CASE_ID created, with 5 rows and 8 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+29
+30         proc sql;
+31         select count(distinct person_id) as N_id,
+32         		  count(*) as N_obs
+33         from sas_re.case_id;
+34         run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+35         quit;
+36
+37         /*RRD 진단 케이스 제외 대상자  PERSON_ID 생성*/
+38         /* ID = 2,372 *//* OBS = 64,163 */
+39         proc sql;
+40         create table sas_re.case_id_exclude as
+41         select *
+42         from sas_re.op_cohort_final
+43         where substr(MAIN_SICK,1,4) in ('H334', 'H332') or substr(SUB_SICK,1,4) in ('H334', 'H332') or DIV_CD in ('S5122')
+44         order by PERSON_ID, RECU_FR_DT, SEQ_NO
+45         ; quit;
+NOTE: Table SAS_RE.CASE_ID_EXCLUDE created, with 2 rows and 8 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+46
+47         proc sql;
+48         select count(distinct person_id) as N_id,
+49         		  count(*) as N_obs
+50         from sas_re.case_id_exclude;
+51         run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+52         quit;
+53
+54         /*RRD 진단 케이스 제외 대상자 제거한 총 PERSON_ID*/
+55         /* ID = 1,665 *//* OBS = 90,084 */
+56         proc sql;
+57         create table sas_re.case_id_final as
+58         select * from sas_re.case_id
+59         where case_id.PERSON_ID not in (select distinct(PERSON_ID) from sas_re.case_id_exclude)
+60         order by PERSON_ID, RECU_FR_DT, SEQ_NO
+61         ; quit;
+NOTE: Table SAS_RE.CASE_ID_FINAL created, with 3 rows and 8 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+62
+63         proc sql;
+64         select count(distinct person_id) as N_id,
+65         		  count(*) as N_obs
+66         from sas_re.case_id_final;
+67         run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+68         quit;
+69
+70         proc sql;
+71         select count(case when substr(MAIN_SICK,1,4) in ('H330', 'H335') or substr(SUB_SICK,1,4) in ('H330', 'H335')  then 1 end) as cnt_yes,
+72                   count(case when substr(MAIN_SICK,1,4) in ('H334', 'H332')  then 1 end) as cnt_no_main,
+73         		  count(case when substr(SUB_SICK,1,4) in ('H334', 'H332')  then 1 end) as cnt_no_sub,
+74         		  count(*) as cnt_all
+75         from sas_re.case_id_final;
+76         run; quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+

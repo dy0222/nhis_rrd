@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_matching_rrd_exact",
+  "source_file": "matching.sas",
+  "source_blob_sha": "d99e0edebd463b6ea01627a98cec5a07cc7a60eb",
+  "source_commit": "f0748028504420482b1c645bbdac06b6456694d0",
+  "notes": "exact match of cases to controls on entry date, sex and age group, capped at 10 controls per case; mock sas_re.case_jk/control_jk tables supplied in autoexec"
+}

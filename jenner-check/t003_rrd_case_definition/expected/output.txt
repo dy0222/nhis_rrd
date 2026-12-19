@@ -1,0 +1,23 @@
+                                                   The Jenner System             13:53 Saturday, December 19, 2026     1
+
+    N_id     N_obs
+------------------
+       4         5
+
+                                                   The Jenner System             13:53 Saturday, December 19, 2026     2
+
+    N_id     N_obs
+------------------
+       2         2
+
+                                                   The Jenner System             13:53 Saturday, December 19, 2026     3
+
+    N_id     N_obs
+------------------
+       2         3
+
+                                                   The Jenner System             13:53 Saturday, December 19, 2026     4
+
+ cnt_yes  cnt_no_main  cnt_no_sub   cnt_all
+-------------------------------------------
+       3            0           0         3

@@ -1,0 +1,195 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock inputs standing in for the sas_re library tables the script reads */
+5          libname sas_re ".";
+NOTE: Libref SAS_RE was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_950b0489e8e54c6eaf8547ea4dddaebf
+6          data sas_re.case_jk;
+7            input PERSON_ID SEX AGE_GROUP ENTRY_DATE :yymmdd8.;
+8            format ENTRY_DATE yymmddn8.;
+9            datalines;
+13         ;
+
+NOTE: The data set SAS_RE.CASE_JK has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+14         data sas_re.control_jk;
+15           input PERSON_ID SEX AGE_GROUP ENTRY_DATE :yymmdd8.;
+16           format ENTRY_DATE yymmddn8.;
+17           datalines;
+36         ;
+37
+38
+
+NOTE: The data set SAS_RE.CONTROL_JK has 18 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+39         /*RRD Matching 적용*/
+40         /*SIMPLE MATCH: EXACT MATCH ON AGE AND RACE*/
+41         proc sql;
+42         create table matching as
+43         select case_jk.PERSON_ID as case_id, control_jk.PERSON_ID as control_id,
+44                   case_jk.SEX as case_sex, control_jk.SEX as control_sex,
+45         		  case_jk.AGE_GROUP as case_age, control_jk.AGE_GROUP as control_age,
+46         		  case_jk.ENTRY_DATE as case_date, control_jk.ENTRY_DATE as control_date
+47         from sas_re.case_jk, sas_re.control_jk
+48         where ( case_jk.ENTRY_DATE = control_jk.ENTRY_DATE and
+49                      case_jk.SEX = control_jk.SEX and
+50                      case_jk.AGE_GROUP = control_jk.AGE_GROUP)
+51         ; quit;
+NOTE: Table WORK.MATCHING created, with 17 rows and 8 columns.
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+52
+53         proc sort data=matching nodupkey;
+54         by control_id;
+55         run;
+NOTE: There were 17 observations read from the data set WORK.MATCHING.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.MATCHING has 17 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+56
+57         proc sort data=matching;
+58         by case_id;
+59         run;
+NOTE: There were 17 observations read from the data set WORK.MATCHING.
+NOTE: The data set WORK.MATCHING has 17 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+60
+61         /*case_id = 1,610명*//*control_id = 78,761명*//*전체 obs = 78,761*/
+62         proc sql;
+63         select count(distinct case_id) as case_id,
+64                   count(distinct control_id) as ctrl_id,
+65         		  count(*) as N_obs
+66         from matching;
+67         run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+68         quit;
+69
+70         /*SIMPLE MATCH: EXACT MATCH ON AGE AND RACE WITH FIXED NUMBER OF CONTROLS*/
+71         proc sort data=matching;
+72         by case_id control_id;
+73         run;
+NOTE: There were 17 observations read from the data set WORK.MATCHING.
+NOTE: The data set WORK.MATCHING has 17 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+74
+75         data matching_10 not_enough;
+76         set matching;
+77         by case_id;
+78         retain num;
+79         if first.case_id then num=1;
+80         if num le 10 then do;
+81         output matching_10;
+82         num=num+1;
+83         end;
+84         if last.case_id then do;
+85         if num le 10 then output not_enough;
+86         end;
+87         run;
+
+NOTE: There were 17 observations read from the data set WORK.MATCHING.
+NOTE: The data set WORK.MATCHING_10 has 15 observations and 9 variables.
+NOTE: The data set WORK.NOT_ENOUGH has 2 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+88
+89         proc sort data=not_enough;
+90         by case_id;
+91         run;
+NOTE: There were 2 observations read from the data set WORK.NOT_ENOUGH.
+NOTE: The data set WORK.NOT_ENOUGH has 2 observations and 9 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+92
+93         /*case_id = 1,610명*//*control_id = 14,837명*//*전체 obs = 14,837*/
+94         proc sql;
+95         select count(distinct case_id) as case_id,
+96                   count(distinct control_id) as ctrl_id,
+97         		  count(*) as N_obs
+98         from matching_10;
+99         run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+100        quit;
+101
+102        data matching_notenough;
+103        merge matching_10
+104        not_enough(in=b_);
+105        by case_id;
+106        if b_ then delete;
+107        run;
+
+NOTE: There were 15 observations read from the data set WORK.MATCHING_10.
+NOTE: There were 2 observations read from the data set WORK.NOT_ENOUGH.
+NOTE: The data set WORK.MATCHING_NOTENOUGH has 10 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+108
+109        /*case_id = 1,345명*//*control_id = 13,450명*//*전체 obs = 13,450*/
+110        proc sql;
+111        select count(distinct case_id) as case_id,
+112                  count(distinct control_id) as ctrl_id,
+113        		  count(*) as N_obs
+114        from matching_notenough;
+115        run;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+116        quit;
+117
+118        /*SAS_RE 라이브러리에 저장*/
+119        data sas_re.matching_final;
+120        set matching_notenough;
+121        run;
+
+NOTE: There were 10 observations read from the data set WORK.MATCHING_NOTENOUGH.
+NOTE: The data set SAS_RE.MATCHING_FINAL has 10 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+122
