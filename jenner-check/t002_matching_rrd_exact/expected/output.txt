@@ -1,0 +1,17 @@
+                                                   The Jenner System             13:53 Saturday, December 19, 2026     1
+
+ case_id   ctrl_id     N_obs
+----------------------------
+       3        17        17
+
+                                                   The Jenner System             13:53 Saturday, December 19, 2026     2
+
+ case_id   ctrl_id     N_obs
+----------------------------
+       3        15        15
+
+                                                   The Jenner System             13:53 Saturday, December 19, 2026     3
+
+ case_id   ctrl_id     N_obs
+----------------------------
+       1        10        10

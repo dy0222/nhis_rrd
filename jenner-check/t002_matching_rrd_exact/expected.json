@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-19T13:53:26.523972Z",
+  "_captured_run_id": "r_950b0489e8e54c6eaf8547ea4dddaebf",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.MATCHING_10 has",
+    "NOTE: The data set WORK.NOT_ENOUGH has"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

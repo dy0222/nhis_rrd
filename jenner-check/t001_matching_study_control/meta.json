@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_matching_study_control",
+  "source_file": "matching.sas",
+  "source_blob_sha": "d99e0edebd463b6ea01627a98cec5a07cc7a60eb",
+  "source_commit": "f0748028504420482b1c645bbdac06b6456694d0",
+  "notes": "exact-match case/control selection on age and race, then 2 controls per study subject"
+}

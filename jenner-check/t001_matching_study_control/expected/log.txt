@@ -1,0 +1,136 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /*Matching*/
+5          /*Study Sample Code*/
+6
+7          * Sample data, edited from a SAS example;
+8          * Split them into two datasets for this example.;
+9          data study control;
+10         infile cards;
+11         rand_num=uniform(0);
+12         input id study age lwt race smoke ptd ht ui @@;
+13         if study=1 then output study;
+14         else output control;
+15         cards;
+72         ;
+73
+
+NOTE: Jenner went to a new line when the INPUT statement reached past the end of a line.
+NOTE: The data set WORK.STUDY has 8 observations and 10 variables.
+NOTE: The data set WORK.CONTROL has 104 observations and 10 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+74         /*SIMPLE MATCH: EXACT MATCH ON AGE AND RACE*/
+75         PROC SQL;
+76         CREATE table controls_id
+77         as select
+78         one.ID as study_id,
+79         two.ID as control_id,
+80         one.age as study_age,
+81         two.age as control_age,
+82         one.race as study_race,
+83         two.race as control_race,
+84         one.rand_num as rand_num
+85         from study one, control two
+86         where (one.age=two.age and one.race=two.race);
+NOTE: Table WORK.CONTROLS_ID created, with 30 rows and 7 columns.
+87
+88         * Remove duplicate control subjects;
+89         proc sort data=controls_id nodupkey;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+90         by control_id rand_num;
+91         run;
+NOTE: There were 30 observations read from the data set WORK.CONTROLS_ID.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.CONTROLS_ID has 30 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+92
+93         /*SIMPLE MATCH: EXACT MATCH ON AGE AND RACE WITH FIXED NUMBER OF CONTROLS*/
+94         PROC SQL;
+95         CREATE table controls_id
+96         as select
+97         one.ID as study_id,
+98         two.ID as control_id,
+99         one.age as study_age,
+100        two.age as control_age,
+101        one.race as study_race,
+102        two.race as control_race,
+103        one.rand_num as rand_num
+104        from study one, control two
+105        where (one.age=two.age and
+106        one.race=two.race);
+NOTE: Table WORK.CONTROLS_ID created, with 30 rows and 7 columns.
+107        * Remove duplicate control subjects;
+108        proc sort data=controls_id nodupkey;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+109        by control_id rand_num;
+110        run;
+NOTE: There were 30 observations read from the data set WORK.CONTROLS_ID.
+NOTE: 0 observations with duplicate key values were deleted.
+NOTE: The data set WORK.CONTROLS_ID has 30 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+111
+112        proc sort data=controls_id ;
+113        by study_id rand_num;
+114        run;
+NOTE: There were 30 observations read from the data set WORK.CONTROLS_ID.
+NOTE: The data set WORK.CONTROLS_ID has 30 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+115        data controls_id2 not_enough;
+116        set controls_id;
+117        by study_id ;
+118        retain num;
+119        if first.study_id then num=1;
+120        if num le 2 then do;
+121        output controls_id2;
+122        num=num+1;
+123        end;
+124        if last.study_id then do;
+125        if num le 2 then output not_enough;
+126        end;
+127        run;
+
+NOTE: There were 30 observations read from the data set WORK.CONTROLS_ID.
+NOTE: The data set WORK.CONTROLS_ID2 has 16 observations and 8 variables.
+NOTE: The data set WORK.NOT_ENOUGH has 0 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+128        proc print data=controls_id2(obs=16);
+129        title2 'matched patients';
+130        run;
+
+NOTE: There were 16 observations read from the data set WORK.CONTROLS_ID2.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+131

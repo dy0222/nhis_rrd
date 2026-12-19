@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-19T13:53:26.526247Z",
+  "_captured_run_id": "r_627904896dd84320a4f20459fa2f30d9",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table SAS_RE.CASE_ID created, with 5 rows and 8 columns.",
+    "NOTE: Table SAS_RE.CASE_ID_EXCLUDE created, with 2 rows and 8 columns.",
+    "NOTE: Table SAS_RE.CASE_ID_FINAL created, with 3 rows and 8 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

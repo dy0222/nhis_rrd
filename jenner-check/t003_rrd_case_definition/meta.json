@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_rrd_case_definition",
+  "source_file": "rrd_re.sas",
+  "source_blob_sha": "6ae295839223f84942d3955890541e2b2b720b1c",
+  "source_commit": "f0748028504420482b1c645bbdac06b6456694d0",
+  "notes": "case identification, exclusion and final case table; mock sas_re.op_cohort_final supplied in autoexec; comments transcoded from EUC-KR to UTF-8"
+}
